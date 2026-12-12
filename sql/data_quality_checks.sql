@@ -1,6 +1,6 @@
 -- Data quality checks, run after loading
 
--- Row counts: compare with the counts printed by load_to_postgres.py
+-- Row counts: compare with the row counts of the raw CSV files (dim_date has no raw equivalent)
 SELECT 'dim_date' AS table_name, COUNT(*) AS row_count FROM dim_date
 UNION ALL SELECT 'dim_customer', COUNT(*) FROM dim_customer
 UNION ALL SELECT 'dim_product', COUNT(*) FROM dim_product

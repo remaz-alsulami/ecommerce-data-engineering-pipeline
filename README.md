@@ -4,7 +4,7 @@ An end-to-end data pipeline built on the Olist Brazilian E-Commerce dataset, fro
 
 ## What this does
 
-~100K orders spread across 9 raw CSV files (customers, products, sellers, orders, payments, reviews). The pipeline cleans them with Python and Pandas, loads them into PostgreSQL as a Data Warehouse, and validates everything with SQL. There's also a Streamlit dashboard on top for a quick visual read of the data.
+~100K orders spread across 9 raw CSV files (customers, products, sellers, orders, payments, reviews, and more). The pipeline uses 8 of them (the geolocation file is not used), cleans them with Python and Pandas, loads them into PostgreSQL as a Data Warehouse, and validates everything with SQL. There's also a Streamlit dashboard on top for a quick visual read of the data.
 
 ## Stack
 
@@ -44,7 +44,7 @@ None of this was clean by default. These came up while running the actual Data Q
 ## Structure
 
 ```
-Data/raw/                  the 9 raw CSVs (not in the repo, see Running it)
+Data/raw/                  the raw CSVs (not in the repo, see Running it)
 src/
   build_dim_customer.py
   build_dim_product.py
