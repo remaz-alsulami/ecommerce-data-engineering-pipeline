@@ -1,5 +1,14 @@
 -- Data quality checks, run after loading
 
+-- Row counts: compare with the counts printed by load_to_postgres.py
+SELECT 'dim_date' AS table_name, COUNT(*) AS row_count FROM dim_date
+UNION ALL SELECT 'dim_customer', COUNT(*) FROM dim_customer
+UNION ALL SELECT 'dim_product', COUNT(*) FROM dim_product
+UNION ALL SELECT 'dim_seller', COUNT(*) FROM dim_seller
+UNION ALL SELECT 'fact_order_items', COUNT(*) FROM fact_order_items
+UNION ALL SELECT 'fact_reviews', COUNT(*) FROM fact_reviews
+UNION ALL SELECT 'fact_payments', COUNT(*) FROM fact_payments;
+
 -- fact_order_items: every FK should match a dimension row (expect 0)
 SELECT 'orphan_customers' AS check_name, COUNT(*) AS result
 FROM fact_order_items f
