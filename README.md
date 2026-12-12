@@ -35,8 +35,8 @@ The reason: merging orders, order_items, and payments into a single Fact Table c
 
 None of this was clean by default. These came up while running the actual Data Quality Checks after loading into Postgres:
 
-- **`review_id` isn't actually unique.** Found 814 cases where the same review_id shows up under completely different order_ids. Ended up using `review_id + order_id` together as the real key.
-- **`dim_date` was missing dates at first.** It was originally built from purchase dates only, which left 309 reviews pointing to dates that didn't exist in the table, since review dates aren't the same as purchase dates. Fixed by building dim_date from both orders and reviews combined.
+- **`review_id` isn't actually unique.** 789 review_ids show up more than once (814 extra rows), each time under a different order_id. Ended up using `review_id + order_id` together as the real key.
+- **`dim_date` was missing dates at first.** It was originally built from purchase dates only, which left 309 reviews pointing to 49 dates that didn't exist in the table, since review dates aren't the same as purchase dates. Fixed by building dim_date from both orders and reviews combined.
 - **759 reviews and 830 payments reference orders that never had any items.** Turned out 775 orders in the raw data never got any items (603 unavailable, 164 canceled, a handful still in earlier stages), but some of them still have a payment or a review. Left these as-is since they're real data, just documented them. This is also why the facts can't be joined to each other on order_id.
 - **Revenue depends on order status.** About 2.7% of item revenue comes from orders that were not delivered. The dashboard defaults to delivered orders only, with a sidebar filter to include other statuses. Amounts are in Brazilian reais (R$).
 - **4 products had a weight of zero or less**, which isn't physically possible. Set those to NaN instead of pretending 0g is a real value.
