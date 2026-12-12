@@ -18,13 +18,13 @@ def build_dim_product(path):
         'product_width_cm'
     ]].copy()
 
-    # تعبئة القيم النصية الناقصة بـ Unknown (تشمل فئات موجودة بالمنتجات
-    # لكن غير موجودة أصلًا بملف الترجمة، زي pc_gamer)
+    # Fill missing text values with 'Unknown'. This also covers categories that
+    # exist in products but are missing from the translation file (e.g. pc_gamer).
     dim_product['product_category_name'] = dim_product['product_category_name'].fillna('Unknown')
     dim_product['product_category_name_english'] = dim_product['product_category_name_english'].fillna('Unknown')
     dim_product['product_photos_qty'] = dim_product['product_photos_qty'].fillna(0)
 
-    # تصحيح: وزن صفر أو سالب غير منطقي فيزيائيًا، نحوله لـ NaN
+    # A weight of zero or less is not physically possible, so set it to NaN
     dim_product.loc[dim_product['product_weight_g'] <= 0, 'product_weight_g'] = pd.NA
 
     return dim_product

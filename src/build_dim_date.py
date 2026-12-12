@@ -2,10 +2,10 @@ import pandas as pd
 
 
 def build_dim_date(path):
-    # dim_date يُبنى من دمج كل مصادر التواريخ المستخدمة بأي Fact Table
-    # (orders + reviews)، مو بس تواريخ الشراء — تصحيح مهم اكتشفناه أثناء
-    # Data Quality Checks (كان فيه 309 orphan date_id بـ fact_reviews
-    # قبل هذا التعديل، لأن تواريخ التقييم مختلفة عن تواريخ الشراء)
+    # dim_date is built from every date used by any fact table
+    # (orders + reviews), not just purchase dates. The data quality checks
+    # found 309 orphan date_ids in fact_reviews when only purchase dates
+    # were used, because review dates differ from purchase dates.
 
     orders = pd.read_csv(path + 'olist_orders_dataset.csv')
     orders['order_purchase_timestamp'] = pd.to_datetime(orders['order_purchase_timestamp'])
@@ -33,8 +33,8 @@ def build_dim_date(path):
     return dim_date
 
 
-# يشتغل هذا الجزء بس لو شغلتي الملف مباشرة (للاختبار الفردي)،
-# ما يشتغل لو استوردتي الدالة من ملف ثاني زي load_to_postgres.py
+# This block only runs when the file is executed directly (quick test).
+# It does not run when the function is imported, e.g. by load_to_postgres.py
 if __name__ == '__main__':
     df = build_dim_date('../Data/raw/')
     print("Shape:", df.shape)
