@@ -12,7 +12,7 @@ Python, Pandas, PostgreSQL, SQLAlchemy, SQL, Streamlit, Plotly.
 
 ## Schema design
 
-I went with a Fact Constellation Schema (also called a Galaxy Schema): 3 Fact Tables that share the same Dimension Tables, instead of one big Fact Table. Each Fact links only to Dimensions, never to another Fact.
+I went with a Fact Constellation Schema (also called a Galaxy Schema): 3 Fact Tables linked to 4 Dimension Tables, instead of one big Fact Table. Customer and date are shared by all three facts, product and seller only by the order items. Each Fact links only to Dimensions, never to another Fact.
 
 The reason: merging orders, order_items, and payments into a single Fact Table causes a fan-out problem, where a payment amount ends up duplicated across every item in the same order, which quietly breaks any SUM() you run later. Splitting orders/items, reviews, and payments into their own Fact Tables, each at its own grain, avoids that.
 
@@ -27,7 +27,7 @@ The reason: merging orders, order_items, and payments into a single Fact Table c
 
 **Dimension Tables**: `dim_customer`, `dim_product`, `dim_seller`, `dim_date`
 
-`order_id` appears in all three facts, but it is not a foreign key between them. It is not unique in `fact_order_items` (one row per item), so the facts only meet through the shared dimensions. The raw payments and reviews files have no customer or date, so those columns come from the orders table (a many-to-one merge that loses no rows).
+`order_id` appears in all three facts, but it is not a foreign key between them. It is not unique in `fact_order_items` (one row per item), so the facts only meet through the dimensions they share (customer and date). The raw payments and reviews files have no customer or date, so those columns come from the orders table (a many-to-one merge that loses no rows).
 
 **Keys.** pandas `to_sql` creates tables without any keys, so `sql/add_constraints.sql` adds the primary and foreign keys after loading. `load_to_postgres.py` runs it automatically.
 
