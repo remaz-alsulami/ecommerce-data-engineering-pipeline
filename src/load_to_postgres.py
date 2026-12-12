@@ -25,7 +25,7 @@ tables = {
     'fact_payments': build_fact_payments(path),
 }
 
-# Drop old tables first so the keys added below never clash with a previous run
+# Drop old tables first so a re-run starts clean
 with engine.begin() as conn:
     for table_name in tables:
         conn.execute(text(f'DROP TABLE IF EXISTS "{table_name}" CASCADE'))
@@ -34,7 +34,7 @@ for table_name, df in tables.items():
     df.to_sql(table_name, engine, if_exists='fail', index=False)
     print(f"{table_name} loaded successfully! ({df.shape[0]} rows)")
 
-# pandas creates tables without keys, so add the PKs and FKs afterwards
+# to_sql creates tables without keys, so add them afterwards
 constraints_sql = (Path(__file__).parent.parent / 'sql' / 'add_constraints.sql').read_text()
 with engine.begin() as conn:
     conn.exec_driver_sql(constraints_sql)

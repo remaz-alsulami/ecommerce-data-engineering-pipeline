@@ -9,7 +9,6 @@ st.set_page_config(page_title="E-Commerce Analytics Dashboard", layout="wide")
 DB_URL = 'postgresql+psycopg2://postgres:YOUR_PASSWORD@localhost:5432/postgres'
 engine = create_engine(DB_URL)
 
-# ============ Neon color palette ============
 CYAN = "#00E5FF"
 PURPLE = "#B14EFF"
 TEAL = "#00C9A7"
@@ -20,7 +19,6 @@ PALETTE = [CYAN, PURPLE, TEAL, BLUE, PINK]
 BG = "#0B0F1A"
 CARD_BG = "#131A2A"
 
-# ============ Custom CSS: glow effect on cards + charts ============
 st.markdown(f"""
 <style>
     .stApp {{
@@ -65,7 +63,6 @@ def style_fig(fig):
 st.title("E-Commerce Analytics Dashboard")
 st.caption("Brazilian E-Commerce (Olist), built on a PostgreSQL Fact Constellation Data Warehouse. Amounts are in Brazilian reais (R$).")
 
-# ============ Load base data once ============
 @st.cache_data
 def load_data():
     query = """
@@ -83,7 +80,6 @@ def load_data():
 
 df = load_data()
 
-# ============ Sidebar filters ============
 st.sidebar.header("Filters")
 
 years = sorted(df['year'].unique())
@@ -95,8 +91,7 @@ selected_categories = st.sidebar.multiselect("Product Category", categories, def
 states = sorted(df['customer_state'].dropna().unique())
 selected_states = st.sidebar.multiselect("Customer State", states, default=[])
 
-# Revenue should count real sales, so delivered is the default.
-# Add other statuses here to see how much they would change the numbers.
+# Delivered orders only by default, so revenue reflects real sales
 statuses = sorted(df['order_status'].unique())
 selected_statuses = st.sidebar.multiselect(
     "Order Status", statuses,
@@ -116,7 +111,6 @@ if filtered.empty:
 
 st.caption("Showing orders with status: " + ", ".join(selected_statuses))
 
-# ============ KPIs ============
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Total Orders", f"{filtered['order_id'].nunique():,}")
 col2.metric("Total Items", f"{len(filtered):,}")
@@ -125,7 +119,6 @@ col4.metric("Avg. Order Value", f"R${(filtered['price'].sum() / filtered['order_
 
 st.divider()
 
-# ============ Monthly revenue trend ============
 monthly = (
     filtered.groupby(['year', 'month', 'month_name'])['price']
     .sum()
@@ -146,7 +139,6 @@ fig_trend.add_trace(go.Scatter(
 fig_trend.update_layout(title="Monthly Revenue Trend")
 st.plotly_chart(style_fig(fig_trend), width='stretch')
 
-# ============ Two-column charts ============
 c1, c2 = st.columns(2)
 
 with c1:
@@ -183,7 +175,6 @@ with c2:
     fig_state.update_layout(coloraxis_showscale=False)
     st.plotly_chart(style_fig(fig_state), width='stretch')
 
-# ============ Order status breakdown ============
 status_counts = filtered['order_status'].value_counts().reset_index()
 status_counts.columns = ['order_status', 'count']
 
@@ -198,6 +189,5 @@ st.plotly_chart(style_fig(fig_status), width='stretch')
 
 st.divider()
 
-# ============ Raw sample ============
 with st.expander("View filtered raw data"):
     st.dataframe(filtered.head(200))
